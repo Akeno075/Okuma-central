@@ -74,6 +74,34 @@ La prueba permitió comprobar la comunicación entre la aplicación, el puente T
 
 **Alcance:** los resultados corresponden a una prueba funcional realizada en una máquina de referencia. No representan una implementación productiva ni la validación de integración en todos los tornos de la planta.
 
+## Estructura del proyecto
+
+La organización prevista para el repositorio es:
+
+```text
+Okuma-central/
+│
+├── docs/
+│   └── Documentación y recursos del proyecto
+│
+├── mtconnect/
+│   └── Componentes relacionados con MTConnect
+│
+├── tests/
+│   └── Pruebas del proyecto
+│
+├── thinc/
+│   └── Componentes de comunicación THINC
+│
+├── ThincBridge_V3_2/
+│   └── Puente de comunicación C#
+│
+├── ui/
+│   └── Elementos de la interfaz gráfica
+│
+└── main.py
+```
+
 ## Créditos y referencias
 
 Para el desarrollo y comprensión de la comunicación con los controles Okuma se consultaron recursos técnicos y documentación oficial.
