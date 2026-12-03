@@ -221,3 +221,39 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# ==================================================
+# OKUMA CENTRAL - REGLAS ESPECIFICAS DEL PROYECTO
+# ==================================================
+
+# Archivos temporales y respaldos
+*.bak
+*.tmp
+*.old
+
+# Registros locales
+logs/
+*.log
+
+# Configuraciones locales y variables de entorno
+.env.*
+!.env.example
+config.local.*
+*.local.json
+
+# Visual Studio / C#
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.pdb
+
+# Ejecutables y bibliotecas compiladas
+*.exe
+*.dll
+
+# Manual propietario de Okuma
+docs/THINC_Startup_Manual.pdf
+
