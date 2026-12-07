@@ -16,6 +16,7 @@ class ThincClientTests(unittest.TestCase):
     def setUpClass(cls):
         cls.requests = []
         cls.write_enabled = False
+        cls.last_authorization = None
 
         class Handler(BaseHTTPRequestHandler):
             def _send(self, code, payload):
@@ -28,6 +29,7 @@ class ThincClientTests(unittest.TestCase):
 
             def do_GET(self):
                 ThincClientTests.requests.append(("GET", self.path))
+                ThincClientTests.last_authorization = self.headers.get("Authorization")
                 if self.path == "/health":
                     self._send(200, {
                         "ok": True,
@@ -47,6 +49,7 @@ class ThincClientTests(unittest.TestCase):
 
             def do_POST(self):
                 ThincClientTests.requests.append(("POST", self.path))
+                ThincClientTests.last_authorization = self.headers.get("Authorization")
                 length = int(self.headers.get("Content-Length", "0"))
                 body = json.loads(self.rfile.read(length).decode("utf-8"))
                 ThincClientTests.last_write_body = body
@@ -101,6 +104,11 @@ class ThincClientTests(unittest.TestCase):
         type(self).write_enabled = True
         with self.assertRaises(ValueError):
             self.client.write_variable(5, 2, expected_old_value=float("nan"))
+
+    def test_api_token_is_sent_as_bearer_authorization(self):
+        client = ThincBridgeClient("127.0.0.1", self.server.server_port, api_token="test-secret-token")
+        client.health()
+        self.assertEqual(type(self).last_authorization, "Bearer test-secret-token")
 
 
 if __name__ == "__main__":

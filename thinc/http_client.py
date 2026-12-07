@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -27,20 +28,30 @@ class ThincBridgeError(RuntimeError):
 
 
 class ThincBridgeClient:
-    def __init__(self, host: str, port: int = 5010, scheme: str = "http", timeout: float = 30.0):
+    def __init__(
+        self,
+        host: str,
+        port: int = 5010,
+        scheme: str = "http",
+        timeout: float = 30.0,
+        api_token: str | None = None,
+    ):
         host = (host or "").strip()
         if not host:
-            raise ValueError("Indica la dirección IP del CNC.")
+            raise ValueError("Selecciona un torno detectado antes de conectar con ThincBridge.")
         if not 1 <= int(port) <= 65535:
             raise ValueError("El puerto del ThincBridge no es válido.")
         if scheme not in {"http", "https"}:
             raise ValueError("El protocolo debe ser HTTP o HTTPS.")
         self.base_url = f"{scheme}://{host}:{int(port)}"
         self.timeout = timeout
+        self.api_token = (api_token if api_token is not None else os.environ.get("OKUMA_THINC_TOKEN", "")).strip()
 
     def _request(self, method: str, path: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         data = None
         headers = {"Accept": "application/json", "Connection": "close"}
+        if self.api_token:
+            headers["Authorization"] = f"Bearer {self.api_token}"
         if payload is not None:
             data = json.dumps(payload, allow_nan=False).encode("utf-8")
             headers["Content-Type"] = "application/json; charset=utf-8"
@@ -69,6 +80,11 @@ class ThincBridgeClient:
                 detail = str(parsed.get("error") or detail)
             except (ValueError, AttributeError):
                 pass
+            if exc.code == 401:
+                raise ThincBridgeError(
+                    "ThincBridge requiere autenticación. Configura OKUMA_THINC_TOKEN "
+                    "en la computadora central y el mismo token en el archivo de configuración del puente."
+                ) from exc
             raise ThincBridgeError(f"HTTP {exc.code}: {detail or exc.reason}") from exc
         except urllib.error.URLError as exc:
             raise ThincBridgeError(f"No se pudo conectar con {self.base_url}: {exc.reason}") from exc

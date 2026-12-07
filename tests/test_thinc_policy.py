@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,7 +21,7 @@ class ThincWritePolicyTests(unittest.TestCase):
                 "enabled": True,
                 "min": -5,
                 "max": 5,
-                "reason": "Variable de prueba aprobada por IngenierÃ­a",
+                "reason": "Variable de prueba aprobada por Ingeniería",
             }],
         }
 
@@ -70,4 +70,3 @@ class ThincWritePolicyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
-
